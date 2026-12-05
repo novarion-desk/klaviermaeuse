@@ -434,7 +434,7 @@ function micTick(){
 }
 
 /* ---------- Notenzeile ---------- */
-var SH=114,YB=68,U=46,CLEF=54,PADL=16,PADR=10,PIDX=[-2,-1,0,1,2,3,4,5];
+var SH=114,YB=68,U=52,CLEF=54,PADL=16,PADR=10,PIDX=[-2,-1,0,1,2,3,4,5];
 var CLEFPATH='M 0 -2 C -6 -2 -9 6 -4 10 C 2 14 12 8 10 -4 C 8 -16 -6 -26 -4 -36 C -3 -42 4 -42 6 -36 C 9 -26 -2 -10 -2 6 C -2 18 -3 26 -9 28 C -14 29 -15 22 -10 21';
 function buildStaffSVG(){
  var per=window.innerWidth>=760?4:2,barW=4*U+PADL+PADR,vbW=CLEF+per*barW+6;
@@ -453,6 +453,18 @@ function buildStaffSVG(){
    if(last)h+='<line x1="'+(bx-8)+'" y1="'+(top+YB)+'" x2="'+(bx-8)+'" y2="'+(top+YB-48)+'" stroke="'+INK+'" stroke-opacity=".7" stroke-width="1.6"/>';
   }
  }
+ var GR=[],gi,k2;
+ S.notes.forEach(function(n,i){GR.push(null);});
+ (function(){var i=0;while(i<S.notes.length){
+  if(S.notes[i].b<1){var bt=Math.floor(starts[i]+1e-6),j=i;
+   while(j+1<S.notes.length&&S.notes[j+1].b<1&&Math.floor(starts[j+1]+1e-6)===bt)j++;
+   if(j>i){var g={a:i,z:j};for(k2=i;k2<=j;k2++)GR[k2]=g;}
+   i=j+1;
+  }else i++;
+ }})();
+ var GINFO=[];
+ S.notes.forEach(function(n,i){var g=GR[i];if(g&&g.a===i&&!g.done){g.done=1;var ys=[],ps=0,q2;for(q2=g.a;q2<=g.z;q2++){var pp=PIDX[S.notes[q2].k]+7*S.notes[q2].oct;ps+=pp;ys.push(pp);}
+   g.up=(ps/ys.length)<4;g.pmax=Math.max.apply(null,ys);g.pmin=Math.min.apply(null,ys);}});
  h+='<rect id="bar" x="-17" y="0" width="34" height="'+(SH-12)+'" rx="13"/>';
  S.notes.forEach(function(n,i){
   var bar=Math.floor(starts[i]/4+1e-6),inBar=starts[i]-bar*4,sys=Math.floor(bar/per),bi=bar%per;
@@ -460,10 +472,13 @@ function buildStaffSVG(){
   L.pos.push({x:x,y:y,sys:sys,p:p});
   var c=KEYS[n.k].c,hollow=n.b>=2,stem=n.b<4,up=p<4,g='',q;
   for(q=-2;q>=p;q-=2){var ly2=sys*SH+YB-q*6;g+='<line x1="'+(x-17)+'" y1="'+ly2+'" x2="'+(x+17)+'" y2="'+ly2+'" stroke="'+INK+'" stroke-width="3.4" stroke-linecap="round"/>';}
+  var gg=GR[i];if(gg)up=gg.up;
   if(stem){
    var sx=up?x+8.8:x-8.8,ey=up?y-30:y+30;
+   if(gg){var by=sys*SH+YB-(up?gg.pmax:gg.pmin)*6;ey=up?by-30:by+30;gg.ey=ey;}
    g+='<line x1="'+sx+'" y1="'+y+'" x2="'+sx+'" y2="'+ey+'" stroke="'+INK+'" stroke-width="2.4" stroke-linecap="round"/>';
-   if(n.b<1)g+='<path d="M'+sx+' '+ey+(up?'q13 6 9 21':'q13 -6 9 -21')+'" fill="none" stroke="'+INK+'" stroke-width="2.6" stroke-linecap="round"/>';
+   if(gg){if(gg.a===i)gg.sx0=sx;if(gg.z===i)g+='<line x1="'+(gg.sx0-1.2)+'" y1="'+ey+'" x2="'+(sx+1.2)+'" y2="'+ey+'" stroke="'+INK+'" stroke-width="6.5" stroke-linecap="butt"/>';}
+   if(n.b<1&&!gg)g+='<path d="M'+sx+' '+ey+(up?'q13 6 9 21':'q13 -6 9 -21')+'" fill="none" stroke="'+INK+'" stroke-width="2.6" stroke-linecap="round"/>';
   }
   g+='<ellipse class="hd" cx="'+x+'" cy="'+y+'" rx="9.8" ry="7.4" transform="rotate(-20 '+x+' '+y+')" fill="'+(hollow?'#fff':c)+'" stroke="'+(hollow?c:'rgba(59,47,92,.35)')+'" stroke-width="'+(hollow?3:1.4)+'"/>';
   if(n.b===1.5)g+='<circle cx="'+(x+17)+'" cy="'+(y-(p%2===0?5:0))+'" r="2.4" fill="'+INK+'"/>';
