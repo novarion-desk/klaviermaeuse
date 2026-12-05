@@ -154,7 +154,7 @@ function kli(p){return((p%7)+7)%7;}
 function kfreq(p){return KEYS[kli(p)].f*Math.pow(2,Math.floor(p/7));}
 function kcol(p){return(p>=7&&kli(p)===0)?KEYS[7].c:KEYS[kli(p)].c;}
 function bfreq(p){return BLACKS[BIDX[kli(p)]].f*Math.pow(2,Math.floor(p/7));}
-function openAppFeedback(){var q=new URLSearchParams({app:'klaviermaeuse',version:'1.1',geraet:(navigator.userAgent||'').slice(0,120)});window.open('https://tally.so/r/GeR9re?'+q.toString(),'_blank','noopener');}
+function openAppFeedback(){var q=new URLSearchParams({app:'klaviermaeuse',version:'1.1',geraet:(navigator.userAgent||'').slice(0,120)});window.open('https://tally.so/r/KplbyV?'+q.toString(),'_blank','noopener');}
 var BLACKS=[{pc:1,f:277.18,after:0},{pc:3,f:311.13,after:1},{pc:6,f:369.99,after:3},{pc:8,f:415.30,after:4},{pc:10,f:466.16,after:5}];
 /* Notation: C D E F G A H, c = hohes C, g = tiefes G, :Zahl = Schläge */
 var SONGS=[
